@@ -25,11 +25,11 @@
 // Stripe package and version (one that also ships Stripe, e.g. through
 // flutter_stripe, has to pin the same one).
 //
-// This release: TrustapComponents 1.0.0, against https://github.com/stripe/stripe-ios
+// This release: TrustapComponents 1.0.1, against https://github.com/stripe/stripe-ios
 // 25.14.0.
 import PackageDescription
 
-let base = "https://raw.githubusercontent.com/trustap/k_ios_components/1.0.0"
+let base = "https://raw.githubusercontent.com/trustap/k_ios_components/1.0.1"
 
 let package = Package(
     name: "TrustapComponents",
@@ -44,12 +44,12 @@ let package = Package(
         .binaryTarget(
             name: "TrustapCore",
             url: "\(base)/TrustapCore.xcframework.zip",
-            checksum: "af4ec964b18c01b776cee457c7220aa3a705baebaf16e9241ab822cc2371d0c4"
+            checksum: "d7b46d58fa4c489d4a53a248111aac71974f2e0b052c7e12ea9534f5f1d8a619"
         ),
         .binaryTarget(
             name: "TrustapComponents",
             url: "\(base)/TrustapComponents.xcframework.zip",
-            checksum: "c83504ed5b855fc1e67d5b460572f22d89de58a17bfe405c645f287d7076e0e1"
+            checksum: "32c9c864cf69cfe821e8d26075e9e4bedc581265d1014653e800935795af4e07"
         ),
         // One empty source file (Sources/TrustapComponentsWrapper/Wrapper.swift):
         // it only links the frameworks and Stripe into the app. Apps import

@@ -1,6 +1,6 @@
-commit=5c15ec7eb809448d5e4af5ed1d9c6c8fd343ca3b
+commit=1daa99281dbf5b7933b40d8e938face12a72fd68
 dirty=no
-version=1.0.0
+version=1.0.1
 xcode=Xcode 16.4 Build version 16F6
 swift=Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
 stripe_package_url=https://github.com/stripe/stripe-ios

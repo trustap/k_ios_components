@@ -4,6 +4,13 @@ Trustap Components for iOS, Kijiji's package `k_ios_components`.
 Versions follow [Semantic Versioning](https://semver.org). Each version is the
 git tag of the same name, and `TrustapVersion.current` in the code.
 
+## 1.0.1
+
+- Fixed: a payment session whose `transaction_id` is empty or blank is
+  refused as an answer the SDK can't read (`TrustapError.decoding`), like one
+  without a `transaction_id`, instead of opening the payment sheet for a
+  transaction that can't be named.
+
 ## 1.0.0
 
 The first release: the native counterpart of Trustap Components for the web,

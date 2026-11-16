@@ -40,20 +40,20 @@ file, so that only the zips are downloaded:
 ```swift
 .binaryTarget(
     name: "TrustapCore",
-    url: "https://raw.githubusercontent.com/trustap/k_ios_components/1.0.0/TrustapCore.xcframework.zip",
-    checksum: "af4ec964b18c01b776cee457c7220aa3a705baebaf16e9241ab822cc2371d0c4"
+    url: "https://raw.githubusercontent.com/trustap/k_ios_components/1.0.1/TrustapCore.xcframework.zip",
+    checksum: "d7b46d58fa4c489d4a53a248111aac71974f2e0b052c7e12ea9534f5f1d8a619"
 ),
 .binaryTarget(
     name: "TrustapComponents",
-    url: "https://raw.githubusercontent.com/trustap/k_ios_components/1.0.0/TrustapComponents.xcframework.zip",
-    checksum: "c83504ed5b855fc1e67d5b460572f22d89de58a17bfe405c645f287d7076e0e1"
+    url: "https://raw.githubusercontent.com/trustap/k_ios_components/1.0.1/TrustapComponents.xcframework.zip",
+    checksum: "32c9c864cf69cfe821e8d26075e9e4bedc581265d1014653e800935795af4e07"
 ),
 ```
 
 or add this repository as a package:
 
 ```swift
-.package(url: "https://github.com/trustap/k_ios_components.git", exact: "1.0.0"),
+.package(url: "https://github.com/trustap/k_ios_components.git", exact: "1.0.1"),
 // …
 .product(name: "TrustapComponents", package: "k_ios_components"),
 ```
