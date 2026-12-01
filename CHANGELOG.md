@@ -4,6 +4,14 @@ Trustap Components for iOS, Kijiji's package `k_ios_components`.
 Versions follow [Semantic Versioning](https://semver.org). Each version is the
 git tag of the same name, and `TrustapVersion.current` in the code.
 
+## 1.1.0
+
+- Added: `TrustapTransactionOverviewElement.showBack`, `true` by default:
+  `false` leaves the overview's "Back" out, with or without `onBack`, for a
+  screen with its own way back or with none. It can change while the
+  overview is on screen. The same switch as on Android: "Back" was already
+  left out where there is nowhere to go back to.
+
 ## 1.0.1
 
 - Fixed: a payment session whose `transaction_id` is empty or blank is

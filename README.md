@@ -40,20 +40,20 @@ file, so that only the zips are downloaded:
 ```swift
 .binaryTarget(
     name: "TrustapCore",
-    url: "https://raw.githubusercontent.com/trustap/k_ios_components/1.0.1/TrustapCore.xcframework.zip",
-    checksum: "d7b46d58fa4c489d4a53a248111aac71974f2e0b052c7e12ea9534f5f1d8a619"
+    url: "https://raw.githubusercontent.com/trustap/k_ios_components/1.1.0/TrustapCore.xcframework.zip",
+    checksum: "430d1044bfd88db7a971516225da2b43e06ad8c658080b52e58f0f29c2265a3e"
 ),
 .binaryTarget(
     name: "TrustapComponents",
-    url: "https://raw.githubusercontent.com/trustap/k_ios_components/1.0.1/TrustapComponents.xcframework.zip",
-    checksum: "32c9c864cf69cfe821e8d26075e9e4bedc581265d1014653e800935795af4e07"
+    url: "https://raw.githubusercontent.com/trustap/k_ios_components/1.1.0/TrustapComponents.xcframework.zip",
+    checksum: "2890a6793bcc19cfeec550989de0555d47dcb507cd6896e1fb2e5fe709853e27"
 ),
 ```
 
 or add this repository as a package:
 
 ```swift
-.package(url: "https://github.com/trustap/k_ios_components.git", exact: "1.0.1"),
+.package(url: "https://github.com/trustap/k_ios_components.git", exact: "1.1.0"),
 // …
 .product(name: "TrustapComponents", package: "k_ios_components"),
 ```
@@ -116,8 +116,8 @@ browser's requests carry it in their `Origin`, an app's do not.
 |-----------|-------------|---------------|
 | Payment | `createPaymentElement(_:)` | "Buy now" (a quiet "Powered by Trustap" under it) opening Trustap's checkout — item, "Price", "Protection fee", "Shipping"/"Extra charges" when present, "Total", "Pay $650.00" — then Stripe's native PaymentSheet (card first, the billing country prefilled), "Payment processing" while Trustap confirms, and "Payment complete" only on Trustap's paid status. `presentation: .checkout` draws the checkout in place instead. |
 | Transactions | `createTransactionsElement(_:)` | "Your orders": the Trustap transactions merged with your app's own orders (`hostTransactions`), newest first, each row like yours (photo, the Trustap mark and "Protected by Trustap", the status badge, "Date", "Price", a chevron). With `showControls`: the heading, "Show only active orders" and the "Purchases"/"Sales" tabs, reported as `orders:filter`. Opened on `selectedTransactionId` (the one just paid) it marks that row, brings it into view and says "Payment confirmed…" or "Payment sent…". Older pages load as the end scrolls into sight, until 20 pages in a row bring nothing to show (all the other tab's, say): then "Next" asks for the next. The first page refreshes every 15 s while a row can still change and the app is in the foreground. |
-| Overview | `createTransactionOverviewElement(_:)` | "Back"; the status, "Protected by Trustap", the viewer's total, title, date and photo; the actions open to the viewer (forward ones first), with their prompts ("Why are you cancelling?", "Carrier"/"Tracking code"…) and a reload after each; "Order details" (the steps); "Payment details"; the Trustap protection card. "Order not found" for a 404, "Try again" otherwise. |
-| Verification | `createVerificationElement(_:)` | "Verify your identity": `kyc.createSession` and Stripe Connect's native account onboarding, "Identity verification", on an `STPAPIClient` of its own. When it cannot start (a user with no Trustap account yet gets a 404), Trustap's sheet says "Verification could not be started." and why. When the onboarding closes, `verification:closed`'s `completed` is read back from `kyc.getStatus`. |
+| Overview | `createTransactionOverviewElement(_:)` | "Back" where it leads somewhere (`showBack = false` leaves it out); the status, "Protected by Trustap", the viewer's total, title, date and photo; the actions open to the viewer (forward ones first), with their prompts ("Why are you cancelling?", "Carrier"/"Tracking code"…) and a reload after each; "Order details" (the steps); "Payment details"; the Trustap protection card. "Order not found" for a 404, "Try again" otherwise. |
+| Verification | `createVerificationElement(_:)` | "Verify your identity": `kyc.createSession` and Stripe Connect's native account onboarding, "Identity verification", on an `STPAPIClient` of its own. It makes the user's Trustap account if they have none yet. When it cannot start, Trustap's sheet says "Verification could not be started." and why. When the onboarding closes, `verification:closed`'s `completed` is read back from `kyc.getStatus`. |
 
 Navigation stays your app's: the components call back where the web
 components follow a link.
@@ -134,10 +134,20 @@ orders.on { event in                                                      // mir
 
 let overview = trustap.createTransactionOverviewElement(.init(transactionId: id))
 overview.onBack = { router.pop() }   // unset: it dismisses itself; at a stack's root, no "Back"
+// overview.showBack = false         // no "Back" at all: the screen has its own way back, or none
 
 let verification = trustap.createVerificationElement()
 // In a ScrollView, e.g. `verification.view` above `orders.view`.
 ```
+
+Without `onBack`, the overview's "Back" dismisses it from the enclosing
+navigation (a pushed screen or a sheet); at the root of a tab or of a
+navigation stack there is nowhere to go back to, and no "Back". Set `onBack`
+to decide it yourself. `overview.showBack = false` leaves "Back" out, with or
+without `onBack`: for a screen with its own way back (a navigation bar's), or
+with none. It is `true` by default, and can change while the overview is on
+screen. It is the same switch as on Android; on iOS "Back" was already left
+out where there is nowhere to go back to.
 
 Events (`TrustapEvent`, named as on the web): `ready`, `loading`, `change`,
 `error`, `payment:processing`, `payment:succeeded`, `payment:failed`
