@@ -40,20 +40,20 @@ file, so that only the zips are downloaded:
 ```swift
 .binaryTarget(
     name: "TrustapCore",
-    url: "https://raw.githubusercontent.com/trustap/k_ios_components/1.1.0/TrustapCore.xcframework.zip",
-    checksum: "430d1044bfd88db7a971516225da2b43e06ad8c658080b52e58f0f29c2265a3e"
+    url: "https://raw.githubusercontent.com/trustap/k_ios_components/1.2.0/TrustapCore.xcframework.zip",
+    checksum: "3e896008b2eb3450abfdf2b4e0c5bd9286cefa6a0fa84afec1020d388a9301a9"
 ),
 .binaryTarget(
     name: "TrustapComponents",
-    url: "https://raw.githubusercontent.com/trustap/k_ios_components/1.1.0/TrustapComponents.xcframework.zip",
-    checksum: "2890a6793bcc19cfeec550989de0555d47dcb507cd6896e1fb2e5fe709853e27"
+    url: "https://raw.githubusercontent.com/trustap/k_ios_components/1.2.0/TrustapComponents.xcframework.zip",
+    checksum: "82ce3a2eda0115277b1f54f7ad8eec2d6f9f0bd68a6648b783e51180cf528829"
 ),
 ```
 
 or add this repository as a package:
 
 ```swift
-.package(url: "https://github.com/trustap/k_ios_components.git", exact: "1.1.0"),
+.package(url: "https://github.com/trustap/k_ios_components.git", exact: "1.2.0"),
 // …
 .product(name: "TrustapComponents", package: "k_ios_components"),
 ```
@@ -115,7 +115,7 @@ browser's requests carry it in their `Origin`, an app's do not.
 | Component | Create with | What it shows |
 |-----------|-------------|---------------|
 | Payment | `createPaymentElement(_:)` | "Buy now" (a quiet "Powered by Trustap" under it) opening Trustap's checkout — item, "Price", "Protection fee", "Shipping"/"Extra charges" when present, "Total", "Pay $650.00" — then Stripe's native PaymentSheet (card first, the billing country prefilled), "Payment processing" while Trustap confirms, and "Payment complete" only on Trustap's paid status. `presentation: .checkout` draws the checkout in place instead. |
-| Transactions | `createTransactionsElement(_:)` | "Your orders": the Trustap transactions merged with your app's own orders (`hostTransactions`), newest first, each row like yours (photo, the Trustap mark and "Protected by Trustap", the status badge, "Date", "Price", a chevron). With `showControls`: the heading, "Show only active orders" and the "Purchases"/"Sales" tabs, reported as `orders:filter`. Opened on `selectedTransactionId` (the one just paid) it marks that row, brings it into view and says "Payment confirmed…" or "Payment sent…". Older pages load as the end scrolls into sight, until 20 pages in a row bring nothing to show (all the other tab's, say): then "Next" asks for the next. The first page refreshes every 15 s while a row can still change and the app is in the foreground. |
+| Transactions | `createTransactionsElement(_:)` | "Your orders": the Trustap transactions merged with your app's own orders (`hostTransactions`), most recently updated first, each row like yours (photo, the Trustap mark and "Protected by Trustap", the status badge, "Date", "Price", a chevron). With `showControls`: the heading, "Show only active orders" and the "Purchases"/"Sales" tabs, reported as `orders:filter`. Opened on `selectedTransactionId` (the one just paid) it marks that row, brings it into view and says "Payment confirmed…" or "Payment sent…". The next page loads as the end scrolls into sight, until 20 pages in a row bring nothing to show (all the other tab's, say): then "Next" asks for the next. The first page refreshes every 60 s (`pollInterval`) while a row can still change, the list is on screen and the app is in the foreground, never in the background; back after longer than that (in the foreground, or a tab or screen it is on shown again) it refreshes at once, as it does when shown again after an action or a payment made through the SDK; otherwise it keeps its rows until the next poll. Pull to refresh always fetches: a transaction that changed moves to the top. |
 | Overview | `createTransactionOverviewElement(_:)` | "Back" where it leads somewhere (`showBack = false` leaves it out); the status, "Protected by Trustap", the viewer's total, title, date and photo; the actions open to the viewer (forward ones first), with their prompts ("Why are you cancelling?", "Carrier"/"Tracking code"…) and a reload after each; "Order details" (the steps); "Payment details"; the Trustap protection card. "Order not found" for a 404, "Try again" otherwise. |
 | Verification | `createVerificationElement(_:)` | "Verify your identity": `kyc.createSession` and Stripe Connect's native account onboarding, "Identity verification", on an `STPAPIClient` of its own. It makes the user's Trustap account if they have none yet. When it cannot start, Trustap's sheet says "Verification could not be started." and why. When the onboarding closes, `verification:closed`'s `completed` is read back from `kyc.getStatus`. |
 
@@ -139,6 +139,17 @@ overview.onBack = { router.pop() }   // unset: it dismisses itself; at a stack's
 let verification = trustap.createVerificationElement()
 // In a ScrollView, e.g. `verification.view` above `orders.view`.
 ```
+
+The orders list is ordered by last update. A Trustap row is placed, and
+dated under "Date", by when Trustap last recorded something new about the
+transaction (a payment, a tracking code, a complaint…), so the transaction
+that just changed is first; one of your own rows is placed by its `date`,
+and rows without one come last. To keep the two kinds in one order, pass your
+order's own last update as `date` (and `dateLabel` for what the row shows).
+When a transaction changes while the list is open, the next refresh moves its
+row to the top and the rows that were above it down by one: it is never
+listed twice. With a backend that still lists by creation, the rows are
+ordered and dated by when they were created, as before.
 
 Without `onBack`, the overview's "Back" dismisses it from the enclosing
 navigation (a pushed screen or a sheet); at the root of a tab or of a
@@ -216,8 +227,8 @@ with `Content-Type`/`Accept: application/json`, `Accept-Language`, and an
 device until the purchase is confirmed paid, or the backend reports it over:
 `payment_already_made`, or a replay whose transaction ended) and the actions
 (`act_<tx>_<action>_<epochMs>`). Op inputs (`description`, `carrier`,
-`tracking_code`, the list cursor `before_transaction_id`) go under `params`;
-`site` is sent on every op when configured. Results are snake_case.
+`tracking_code`, the list's page token `before_transaction_id`) go under
+`params`; `site` is sent on every op when configured. Results are snake_case.
 
 | Op | `TrustapOps` |
 |----|--------------|
@@ -228,8 +239,23 @@ device until the purchase is confirmed paid, or the backend reports it over:
 | `kyc.getStatus` / `kyc.createSession` | `getKycStatus()` / `createVerificationSession()` |
 | `system.ping` | `ping()` |
 
+`transaction.list` answers one page, most recently updated first: each row
+with its `last_event_at` (RFC 3339, beside `transaction`), and a page token
+while more rows follow, as `next_cursor` and, the same value, as
+`next_before_transaction_id`. The components read the first of `next_cursor`,
+`next_before_transaction_id` and `next_before_id` that holds a value and
+send it back unchanged as `params.before_transaction_id` for the next page;
+the first page sends no `params`. The token is opaque: it is a place in the
+list (`cur1_…`), not a transaction id, so a proxy must pass
+`before_transaction_id` through as it is and never validate or rebuild it.
+A backend that sends neither `last_event_at` nor `next_cursor` keeps working:
+its `next_before_transaction_id` is echoed the same way and its rows are
+ordered by `events.by_key.created`.
+
 Errors are `{code, message | error, context?, trustap_code?}` → `TrustapError`
-with a stable `code`.
+with a stable `code`. When the backend refuses a page token (`400`
+`invalid_cursor` or `unknown_before_transaction_id`, as while its instances
+are being replaced), the orders list starts again from its first page, once.
 
 Auth is a **Bearer token** from your provider closure —
 `TrustapTokenProvider = (_ forceRefresh: Bool) async throws -> String` — your
